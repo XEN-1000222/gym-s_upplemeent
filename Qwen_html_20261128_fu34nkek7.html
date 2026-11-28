@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RSW — Real Saiyan Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfbfa; --paper:#ffffff; --ink:#0c0c0c; --gray:#9a9a9a; --mut:#6d6d6d;
+  --bd:#dedbd6; --accent:#e11d2e; --bw:1px; --shadow:none; --fd:'Anton',sans-serif;
+}
+body.manga{
+  --bg:#f2eee4; --paper:#fffdf6; --bd:#0c0c0c; --bw:3px; --shadow:7px 7px 0 #0c0c0c; --fd:'Bangers',cursive;
+  background-image:radial-gradient(#00000012 1px,transparent 1.3px); background-size:12px 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',sans-serif;overflow-x:hidden;transition:background .3s}
+.mono{font-family:'Space Mono',monospace}
+.jp{font-family:'Noto Sans JP',sans-serif}
+.display{font-family:var(--fd);text-transform:uppercase;letter-spacing:.01em;line-height:.92}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
+input{font:inherit;color:inherit}
+.svgdefs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* power bar */
+#powerBar{position:fixed;top:0;left:0;height:3px;width:0%;background:var(--accent);z-index:200}
+
+/* header */
+header{position:fixed;top:0;left:0;right:0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.logo{font-family:var(--fd);font-size:30px;letter-spacing:.02em}
+#hudCenter{position:absolute;left:50%;transform:translateX(-50%);font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.3em;color:var(--mut)}
+#hudCenter b{color:var(--ink)}
+.hgroup{display:flex;align-items:center;gap:10px}
+.iconbtn{width:44px;height:44px;border:var(--bw) solid var(--bd);background:var(--paper);display:grid;place-items:center;box-shadow:var(--shadow);position:relative}
+.modegroup{display:flex;border:var(--bw) solid var(--bd);background:var(--paper);box-shadow:var(--shadow)}
+.modegroup button{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.18em;padding:14px 18px}
+.modegroup button.active{background:var(--ink);color:var(--paper)}
+#soundBtn span{display:inline-block;width:3px;height:8px;background:var(--ink);margin:0 1.5px;vertical-align:middle;opacity:.45}
+#soundBtn.on span{opacity:1;animation:eq .7s infinite ease-in-out}
+#soundBtn.on span:nth-child(2){animation-delay:.15s}#soundBtn.on span:nth-child(3){animation-delay:.3s}#soundBtn.on span:nth-child(4){animation-delay:.45s}
+@keyframes eq{0%,100%{height:6px}50%{height:18px}}
+#cartCount{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;display:none;place-items:center;padding:0 4px}
+
+/* left rail */
+#rail{position:fixed;left:30px;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:16px}
+.rail-btn{display:flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:11px;color:var(--mut)}
+.rail-btn .ln{width:24px;height:2px;background:var(--bd);transition:.25s}
+.rail-btn .lb{display:none;font-size:10px;letter-spacing:.25em;color:var(--ink);white-space:nowrap}
+.rail-btn.active .ln{width:36px;background:var(--accent)}
+.rail-btn.active .lb{display:inline}
+.rail-btn.active{color:var(--ink)}
+
+/* ============ FIX 4: rail-safe content padding ============ */
+main{padding-left:0}
+.sec{padding:110px 5vw;scroll-margin-top:80px;border-top:var(--bw) solid var(--bd)}
+@media(min-width:961px){
+  .sec{padding-left:240px;padding-right:5vw}
+}
+@media(max-width:960px){#rail{display:none}#hudCenter{display:none}}
+body.manga .sec{
+  background-size:100% auto;
+  background-position:top center;
+  background-repeat:repeat-y;
+  border-top:none;
+  border-bottom:3px solid #0c0c0c;
+}
+body.manga #s1{
+  background-image:linear-gradient(rgba(242,238,228,0.72),rgba(242,238,228,0.72)),url('1.jpeg') !important;
+  background-size:100% auto !important;
+  background-position:top center !important;
+  background-repeat:repeat-y !important;
+  border-bottom:3px solid #0c0c0c;
+}
+body.manga #s2{background-image:linear-gradient(rgba(242,238,228,0.75),rgba(242,238,228,0.75)),url('2.jpeg')}
+body.manga #s3{background-image:linear-gradient(rgba(242,238,228,0.75),rgba(242,238,228,0.75)),url('3.jpeg')}
+body.manga #s4{background-image:linear-gradient(rgba(242,238,228,0.75),rgba(242,238,228,0.75)),url('4.jpeg')}
+body.manga #s5{background-image:linear-gradient(rgba(242,238,228,0.75),rgba(242,238,228,0.75)),url('8.jpeg')}
+body.manga #s6{background-image:linear-gradient(rgba(242,238,228,0.75),rgba(242,238,228,0.75)),url('9.jpeg')}
+body.manga #s7{background-image:linear-gradient(rgba(242,238,228,0.75),rgba(242,238,228,0.75)),url('10.jpeg')}
+
+/* ============ FIX 3: hero fits 100vh ============ */
+#s1{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;padding:92px 4vw 44px 4vw;position:relative;gap:2vw;border-top:none}
+@media(max-width:960px){#s1{grid-template-columns:1fr;padding-top:96px;min-height:auto}}
+.eyebrow{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.4em;color:var(--mut);margin-bottom:12px}
+#s1 h1{font-size:clamp(40px, min(6.6vw, 10vh), 88px)}
+#s1 h1 .l2{color:var(--gray)}
+.namerow{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.22em;color:var(--mut)}
+.namefield{display:flex;align-items:center;gap:14px;border-bottom:var(--bw) solid var(--ink);padding:4px 0 8px;max-width:460px}
+.namefield input{flex:1;background:none;border:none;outline:none;font-family:var(--fd);font-size:26px;text-transform:uppercase;letter-spacing:.03em}
+.namefield input::placeholder{color:#c9c6c0}
+.namefield button{font-size:20px;line-height:1;padding:4px 6px}
+.scouter-card{max-width:460px;margin-top:12px;padding:12px;background:linear-gradient(135deg,#06150b,#17090c);color:#eaffef;border:2px solid #24ff70;box-shadow:inset 0 0 0 2px #e11d2e;font-family:'Space Mono',monospace}
+.scouter-card img{display:block}
+.scouter-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:#ff6574;font-size:9px;letter-spacing:.16em;margin:4px 0}
+#scouterLevel{color:#71ff92;font-family:var(--fd);font-size:30px}
+.scouter-meter{height:5px;background:#401019;margin:4px 0 8px;overflow:hidden}
+.scouter-meter span{display:block;width:0;height:100%;background:#71ff92;box-shadow:0 0 10px #71ff92}
+.scouter-result{color:#ff6574;font-size:10px;line-height:1.5;letter-spacing:.05em}
+.tagline{margin:16px 0 18px;font-size:16px;color:#3a3a3a;max-width:44ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.btn{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.22em;padding:14px 24px;border:var(--bw) solid var(--ink);box-shadow:var(--shadow);background:var(--paper);transition:transform .12s}
+.btn:active{transform:translate(2px,2px)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.thumb{width:98px;padding:8px 6px 6px;border:var(--bw) solid var(--bd);background:var(--paper);box-shadow:var(--shadow);text-align:center}
+.thumb div{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--mut);margin-top:4px}
+.hint{display:flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.26em;color:var(--mut)}
+.hint svg{transform:rotate(-90deg)}
+.hint circle{transition:stroke-dashoffset .1s linear}
+#canvasWrap{position:relative;align-self:stretch;min-height:300px}
+#powCanvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:960px){#canvasWrap{height:320px;min-height:320px}}
+.scrollhint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.35em;color:var(--mut);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ============ FIX 1: product image containers ============ */
+.pimg{display:grid;place-items:center;background:radial-gradient(circle at 50% 62%, #0000000a, transparent 72%)}
+.pimg svg,.pimg img{width:100%;height:100%;display:block;object-fit:contain}
+.pimg-thumb{width:62px;height:66px;margin:0 auto}
+.pcard .pimg{height:186px;margin:-26px -26px 6px;padding:16px 26px 8px;border-bottom:var(--bw) solid var(--bd)}
+
+/* sections */
+.sectag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--mut);margin-bottom:14px}
+.sec h2{font-size:clamp(40px,5.4vw,76px);margin-bottom:14px}
+.sec h2 em{font-style:normal;color:var(--gray)}
+.sub{color:var(--mut);max-width:56ch;margin-bottom:44px}
+
+/* ============ FIX 4: lab grid + arrows ============ */
+.labhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.labarrows{display:flex;gap:10px;margin-bottom:44px}
+.labarrows button{width:46px;height:46px;border:var(--bw) solid var(--ink);background:var(--paper);box-shadow:var(--shadow);font-size:22px;line-height:1;display:grid;place-items:center}
+.labarrows button[disabled]{opacity:.3;cursor:default}
+.labrow{display:flex;gap:22px;overflow-x:auto;padding-bottom:26px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.labrow::after{content:"";flex:0 0 1px}
+.gravity-module{margin:24px 0 18px;padding:14px;border:var(--bw) solid var(--ink);background:var(--paper);box-shadow:var(--shadow)}
+.gravity-title{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.18em;margin-bottom:10px}
+.gravity-levels{display:flex;gap:8px;flex-wrap:wrap}
+.gravity-level{border:var(--bw) solid var(--ink);padding:9px 12px;background:var(--paper);font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.08em}
+.gravity-level.active{background:var(--ink);color:var(--paper)}
+.gravity-banner{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:12px;padding:10px;border:var(--bw) solid var(--bd);background:var(--bg)}
+.gravity-banner img{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;background:#0c0c0c}
+.gravity-banner strong{display:block;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.15em;margin-bottom:5px}
+.gravity-banner p{font-size:12px;font-weight:700;line-height:1.45}
+.pcard{flex:0 0 auto;width:clamp(232px, calc((100% - 66px)/4), 332px);scroll-snap-align:start;border:var(--bw) solid var(--bd);background:var(--paper);box-shadow:var(--shadow);padding:26px;display:flex;flex-direction:column;gap:14px}
+.pcard .cat{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.25em;color:var(--mut)}
+.pcard h3{font-family:var(--fd);font-size:26px;text-transform:uppercase;line-height:1}
+.pcard .var{font-size:13px;color:var(--mut)}
+.specs{display:flex;justify-content:space-between;border-top:var(--bw) solid var(--bd);padding-top:12px;gap:6px}
+.specs small{display:block;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;color:var(--mut)}
+.specs b{font-size:20px}
+.pcard .desc{font-size:13px;font-style:italic;color:var(--mut)}
+.prow{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:8px;flex-wrap:wrap}
+.price{font-family:var(--fd);font-size:24px}
+.price s{font-family:'Space Mono',monospace;font-size:11px;color:var(--mut);margin-left:6px}
+.add{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;background:var(--ink);color:var(--paper);padding:11px 14px}
+
+/* how */
+.how-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.how-head h2{margin-bottom:0}
+.senzu-callout{max-width:620px;margin:0 0 26px;padding:14px;background:#fffdf6;border:var(--bw) solid var(--ink);box-shadow:var(--shadow)}
+.senzu-callout img{display:block}
+.senzu-callout p{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;line-height:1.5;letter-spacing:.08em;color:#a60c1c}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;border-top:var(--bw) solid var(--bd);padding-top:34px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+.steps .n{font-family:var(--fd);font-size:44px;color:var(--bd)}
+.steps h3{font-family:var(--fd);font-size:26px;text-transform:uppercase;margin:6px 0 10px}
+.steps p{color:var(--mut);font-size:15px}
+
+/* batch */
+.batchbox{max-width:760px;margin:0 auto;text-align:center}
+.binputs{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
+.binputs input{width:280px;border:var(--bw) solid var(--ink);background:var(--paper);box-shadow:var(--shadow);padding:16px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:.15em;text-transform:uppercase;outline:none}
+.bnote{font-family:'Space Mono',monospace;font-size:10px;color:var(--mut);margin-top:18px;letter-spacing:.1em}
+
+/* sensei */
+.sensei{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media(max-width:860px){.sensei{grid-template-columns:1fr}}
+.sbox{border:var(--bw) solid var(--ink);background:var(--paper);box-shadow:var(--shadow);padding:34px}
+.sbox .q{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.25em;color:var(--mut);margin-bottom:18px}
+.sbox button.opt{display:block;width:100%;text-align:left;border:var(--bw) solid var(--ink);padding:15px 18px;font-weight:700;margin-bottom:12px;background:var(--paper)}
+.sbox button.opt:hover{background:var(--ink);color:var(--paper)}
+.hidden{display:none!important}
+
+/* warriors */
+.wrow{display:flex;gap:20px;overflow-x:auto;padding-bottom:24px;scroll-snap-type:x mandatory}
+.wcard{min-width:260px;height:340px;scroll-snap-align:start;border:var(--bw) solid var(--ink);background:var(--paper);box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+.wcard .idx{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.25em;color:var(--mut)}
+.wcard h3{font-family:var(--fd);font-size:34px;text-transform:uppercase}
+.wcard small{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.25em;color:var(--mut)}
+
+/* final */
+#s7{text-align:center}
+#s7 h2{font-size:clamp(52px,8vw,120px)}
+
+footer{border-top:var(--bw) solid var(--bd);padding:40px 5vw;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--mut)}
+
+/* drawer / modal / toast / flash */
+#overlay{position:fixed;inset:0;background:#0006;opacity:0;pointer-events:none;transition:.25s;z-index:150}
+#overlay.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);background:var(--paper);border-left:var(--bw) solid var(--ink);z-index:160;transform:translateX(102%);transition:.3s;display:flex;flex-direction:column}
+#drawer.on{transform:none}
+#drawer header{position:static;height:auto;background:none;backdrop-filter:none;padding:22px;border-bottom:var(--bw) solid var(--bd);justify-content:space-between}
+#cartBanner{padding:12px 22px 0}
+#cartBanner img{display:block}
+#cartBanner .mono{display:block;font-size:9px;letter-spacing:.12em;padding:8px 0}
+#cartItems{flex:1;overflow:auto;padding:18px 22px}
+.citem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.citem .mono{font-size:11px}
+.qty{display:flex;align-items:center;gap:8px;font-family:'Space Mono',monospace}
+.qty button{border:1px solid var(--bd);width:24px;height:24px;font-weight:700}
+#drawer .foot{padding:22px;border-top:var(--bw) solid var(--bd)}
+.modal{position:fixed;inset:0;z-index:170;display:none;align-items:center;justify-content:center;padding:20px;background:#0009}
+.modal.on{display:flex}
+.mbox{background:var(--paper);border:var(--bw) solid var(--ink);box-shadow:var(--shadow);max-width:520px;width:100%;padding:34px;position:relative}
+#reportModal .report-box{max-height:85vh;overflow-y:auto;padding:0 34px 34px}
+#reportModal .report-modal-head{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;margin:0 -34px 12px;padding:8px 12px;background:var(--paper);border-bottom:var(--bw) solid var(--bd)}
+#reportModal .report-modal-head .x{position:static;width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--ink);background:var(--paper);box-shadow:var(--shadow);font-size:28px;line-height:1;font-weight:700}
+.checkout-box{max-height:90vh;overflow-y:auto}
+.checkout-form{display:grid;gap:8px;margin-top:18px}
+.checkout-form label{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.15em}
+.checkout-form input,.checkout-form textarea,.checkout-form select{width:100%;border:var(--bw) solid var(--ink);background:var(--paper);padding:12px;font:inherit}
+.checkout-form textarea{resize:vertical;min-height:76px}
+.checkout-form button{margin-top:10px}
+.order-confirmation{text-align:center}
+.order-confirmation img{display:block}
+.order-confirmation p{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;line-height:1.6;letter-spacing:.08em;margin:8px 0 20px}
+.mbox h3{font-family:var(--fd);font-size:40px;text-transform:uppercase}
+.mbox .x{position:absolute;top:12px;right:16px;font-size:24px;font-weight:700}
+.mrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}
+#toast{position:fixed;left:26px;bottom:26px;z-index:190;background:var(--ink);color:var(--paper);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;padding:14px 20px;transform:translateY(140%);transition:.3s}
+#toast.on{transform:none}
+#flash{position:fixed;inset:0;width:100vw;height:100vh;padding:0;background:rgba(0,0,0,.85);opacity:0;pointer-events:none;z-index:180;transition:opacity .12s}
+#flash.on{opacity:1}
+.ki-aura{position:absolute;top:12px;right:12px;z-index:2;display:none;pointer-events:none}
+body.manga .ki-aura{display:block}
+@media(max-width:768px){
+  header{height:64px;padding:0 12px}
+  .logo{font-size:24px}
+  .hgroup{gap:6px}
+  .iconbtn{width:40px;height:40px}
+  .modegroup button{padding:10px 8px;font-size:9px;letter-spacing:.08em}
+  #s1{grid-template-columns:minmax(0,1fr);padding:92px 16px 42px;gap:0;min-height:auto}
+  #s1>div:first-child{min-width:0}
+  #s1 h1{font-size:clamp(38px,11vw,64px)}
+  .eyebrow{font-size:9px;letter-spacing:.22em}
+  .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .thumb{width:100%;min-width:0;padding:6px 3px}
+  .pimg-thumb{width:48px;height:52px}
+  .thumb div{font-size:8px;letter-spacing:.1em}
+  #canvasWrap{height:260px;min-height:260px}
+  .scrollhint{font-size:8px;letter-spacing:.15em;white-space:nowrap}
+  #s2{padding-left:16px;padding-right:16px}
+  .gravity-module{padding:10px}
+  .gravity-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gravity-level{min-width:0;padding:9px 5px;font-size:9px}
+  .gravity-banner{padding:8px;gap:9px}
+  .gravity-banner p{font-size:11px}
+  .labrow{gap:14px;padding-right:8px}
+  .pcard{width:82vw;max-width:300px;padding:20px}
+  .pcard .pimg{margin:-20px -20px 6px;padding:14px 20px 8px}
+  .labarrows{margin:0}
+  .how-head{align-items:flex-start;flex-direction:column;gap:8px}
+  .senzu-toggle{align-self:flex-start}
+  .wrow{gap:14px}
+  .wcard{min-width:80vw;max-width:300px}
+  .mbox{padding:24px}
+  .checkout-box{padding:22px}
+  #reportModal .report-box{padding:0 20px 20px}
+  #reportModal .report-modal-head{margin:0 -20px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SVG TUB LIBRARY (FIX 1) — defined once, reused everywhere ============ -->
+<svg class="svgdefs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gBodyBlack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#050505"/><stop offset=".18" stop-color="#232323"/><stop offset=".38" stop-color="#3d3d3d"/><stop offset=".62" stop-color="#1b1b1b"/><stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="gBodyRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5e0a12"/><stop offset=".2" stop-color="#a3121f"/><stop offset=".4" stop-color="#e11d2e"/><stop offset=".65" stop-color="#b0121f"/><stop offset="1" stop-color="#4d0810"/>
+    </linearGradient>
+    <linearGradient id="gBodyWhite" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b3afa6"/><stop offset=".2" stop-color="#e6e2d9"/><stop offset=".42" stop-color="#fffdf8"/><stop offset=".68" stop-color="#e9e5dc"/><stop offset="1" stop-color="#a8a49b"/>
+    </linearGradient>
+    <linearGradient id="gLidBlack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0a0a0a"/><stop offset=".35" stop-color="#333333"/><stop offset=".6" stop-color="#161616"/><stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <linearGradient id="gLidWhite" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#bdb9b0"/><stop offset=".38" stop-color="#f7f4ec"/><stop offset=".65" stop-color="#dedad1"/><stop offset="1" stop-color="#a5a198"/>
+    </linearGradient>
+    <linearGradient id="gLabelRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7a0e18"/><stop offset=".35" stop-color="#e11d2e"/><stop offset=".62" stop-color="#c11626"/><stop offset="1" stop-color="#6d0c15"/>
+    </linearGradient>
+    <linearGradient id="gLabelGrey" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9b6b0"/><stop offset=".38" stop-color="#efece6"/><stop offset=".65" stop-color="#d9d6d0"/><stop offset="1" stop-color="#a9a6a0"/>
+    </linearGradient>
+    <linearGradient id="gLabelWhite" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c4c0b7"/><stop offset=".38" stop-color="#fffdf8"/><stop offset=".66" stop-color="#eeeae1"/><stop offset="1" stop-color="#b1ada4"/>
+    </linearGradient>
+    <linearGradient id="gLabelBlack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000000"/><stop offset=".38" stop-color="#232323"/><stop offset=".66" stop-color="#141414"/><stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="wrapShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000000" stop-opacity=".5"/><stop offset=".16" stop-color="#000000" stop-opacity=".12"/><stop offset=".34" stop-color="#000000" stop-opacity="0"/><stop offset=".7" stop-color="#000000" stop-opacity=".08"/><stop offset="1" stop-color="#000000" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".26"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- 01 WHEY · matte black 1kg tub, crimson label band -->
+    <symbol id="tub-whey" viewBox="0 0 200 250">
+      <ellipse cx="100" cy="236" rx="64" ry="8" fill="#000" opacity=".16"/>
+      <ellipse cx="100" cy="20" rx="60" ry="9" fill="#242424"/>
+      <rect x="40" y="18" width="120" height="30" rx="6" fill="url(#gLidBlack)"/>
+      <g stroke="#ffffff" stroke-opacity=".08" stroke-width="2"><path d="M52 21v24M64 21v24M76 21v24M88 21v24M100 21v24M112 21v24M124 21v24M136 21v24M148 21v24"/></g>
+      <rect x="44" y="46" width="112" height="5" fill="#000" opacity=".4"/>
+      <rect x="44" y="48" width="112" height="178" rx="14" fill="url(#gBodyBlack)"/>
+      <rect x="44" y="96" width="112" height="92" fill="url(#gLabelRed)"/>
+      <rect x="44" y="96" width="112" height="5" fill="#0c0c0c"/>
+      <rect x="44" y="183" width="112" height="5" fill="#0c0c0c"/>
+      <text x="100" y="134" text-anchor="middle" font-family="Anton, sans-serif" font-size="30" fill="#ffffff" letter-spacing="3">RSW</text>
+      <text x="100" y="152" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" fill="#ffffff" letter-spacing="1.5">WHEY PROTEIN</text>
+      <text x="100" y="167" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="9" fill="#ffffff" opacity=".85">プロテイン</text>
+      <text x="100" y="179" text-anchor="middle" font-family="Space Mono, monospace" font-size="7.5" fill="#ffffff" opacity=".7">1 KG · 33 SERVINGS</text>
+      <rect x="44" y="48" width="112" height="178" rx="14" fill="url(#wrapShade)"/>
+      <rect x="58" y="50" width="16" height="174" fill="url(#sheen)"/>
+      <ellipse cx="100" cy="221" rx="52" ry="6" fill="#000" opacity=".28"/>
+    </symbol>
+
+    <!-- 02 CREATINE · compact sleek black 250g tub, minimalist white/grey label -->
+    <symbol id="tub-creatine" viewBox="0 0 200 250">
+      <ellipse cx="100" cy="236" rx="58" ry="8" fill="#000" opacity=".16"/>
+      <ellipse cx="100" cy="20" rx="54" ry="8.5" fill="#242424"/>
+      <rect x="46" y="18" width="108" height="28" rx="6" fill="url(#gLidBlack)"/>
+      <g stroke="#ffffff" stroke-opacity=".08" stroke-width="2"><path d="M58 21v22M70 21v22M82 21v22M94 21v22M106 21v22M118 21v22M130 21v22M142 21v22"/></g>
+      <rect x="50" y="44" width="100" height="5" fill="#000" opacity=".4"/>
+      <rect x="50" y="46" width="100" height="180" rx="12" fill="url(#gBodyBlack)"/>
+      <rect x="50" y="100" width="100" height="86" fill="url(#gLabelGrey)"/>
+      <rect x="50" y="100" width="100" height="3" fill="#e11d2e"/>
+      <rect x="50" y="183" width="100" height="3" fill="#0c0c0c"/>
+      <text x="100" y="134" text-anchor="middle" font-family="Anton, sans-serif" font-size="26" fill="#0c0c0c" letter-spacing="2">RSW</text>
+      <text x="100" y="150" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#0c0c0c" letter-spacing="1.2">CREATINE</text>
+      <text x="100" y="161" text-anchor="middle" font-family="Space Mono, monospace" font-size="7" fill="#3a3a3a" letter-spacing="1">MONOHYDRATE</text>
+      <text x="100" y="174" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="8.5" fill="#444444">クレアチン</text>
+      <text x="100" y="181" text-anchor="middle" font-family="Space Mono, monospace" font-size="7" fill="#555555">250 G · 83 SERVINGS</text>
+      <rect x="50" y="46" width="100" height="180" rx="12" fill="url(#wrapShade)"/>
+      <rect x="62" y="48" width="14" height="176" fill="url(#sheen)"/>
+      <ellipse cx="100" cy="221" rx="46" ry="6" fill="#000" opacity=".28"/>
+    </symbol>
+
+    <!-- 03 PRE · crimson-red 300g tub, black lid, white typography -->
+    <symbol id="tub-pre" viewBox="0 0 200 250">
+      <ellipse cx="100" cy="236" rx="64" ry="8" fill="#000" opacity=".16"/>
+      <ellipse cx="100" cy="20" rx="60" ry="9" fill="#242424"/>
+      <rect x="40" y="18" width="120" height="30" rx="6" fill="url(#gLidBlack)"/>
+      <g stroke="#ffffff" stroke-opacity=".08" stroke-width="2"><path d="M52 21v24M64 21v24M76 21v24M88 21v24M100 21v24M112 21v24M124 21v24M136 21v24M148 21v24"/></g>
+      <rect x="44" y="46" width="112" height="5" fill="#000" opacity=".4"/>
+      <rect x="44" y="48" width="112" height="178" rx="14" fill="url(#gBodyRed)"/>
+      <rect x="44" y="96" width="112" height="92" fill="url(#gLabelBlack)"/>
+      <rect x="44" y="96" width="112" height="4" fill="#ff2d3e"/>
+      <rect x="44" y="184" width="112" height="4" fill="#ff2d3e"/>
+      <text x="100" y="134" text-anchor="middle" font-family="Anton, sans-serif" font-size="30" fill="#ffffff" letter-spacing="3">RSW</text>
+      <text x="100" y="152" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" fill="#ffffff" letter-spacing="1.5">PRE-WORKOUT</text>
+      <text x="100" y="167" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="8" fill="#ffffff" opacity=".85">プレワークアウト</text>
+      <text x="100" y="179" text-anchor="middle" font-family="Space Mono, monospace" font-size="7.5" fill="#ffffff" opacity=".7">300 G · 30 SERVINGS</text>
+      <rect x="44" y="48" width="112" height="178" rx="14" fill="url(#wrapShade)"/>
+      <rect x="58" y="50" width="16" height="174" fill="url(#sheen)"/>
+      <ellipse cx="100" cy="221" rx="52" ry="6" fill="#000" opacity=".28"/>
+    </symbol>
+
+    <!-- 04 HYDRATE · crisp white tub, red accent stripe -->
+    <symbol id="tub-hydrate" viewBox="0 0 200 250">
+      <ellipse cx="100" cy="236" rx="64" ry="8" fill="#000" opacity=".14"/>
+      <ellipse cx="100" cy="20" rx="60" ry="9" fill="#efece4"/>
+      <rect x="40" y="18" width="120" height="30" rx="6" fill="url(#gLidWhite)"/>
+      <g stroke="#000000" stroke-opacity=".1" stroke-width="2"><path d="M52 21v24M64 21v24M76 21v24M88 21v24M100 21v24M112 21v24M124 21v24M136 21v24M148 21v24"/></g>
+      <rect x="44" y="46" width="112" height="5" fill="#000" opacity=".18"/>
+      <rect x="44" y="48" width="112" height="178" rx="14" fill="url(#gBodyWhite)"/>
+      <rect x="44" y="96" width="112" height="92" fill="url(#gLabelWhite)"/>
+      <rect x="44" y="96" width="112" height="8" fill="#e11d2e"/>
+      <rect x="44" y="180" width="112" height="3" fill="#e11d2e"/>
+      <text x="100" y="136" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#0c0c0c" letter-spacing="3">RSW</text>
+      <text x="100" y="153" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#0c0c0c" letter-spacing="1.2">HYDRATION DRINK</text>
+      <text x="100" y="168" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="8.5" fill="#555555">ハイドレート</text>
+      <text x="100" y="178" text-anchor="middle" font-family="Space Mono, monospace" font-size="7.5" fill="#666666">LEMON LIME · 30 SERVINGS</text>
+      <rect x="44" y="48" width="112" height="178" rx="14" fill="url(#wrapShade)"/>
+      <rect x="58" y="50" width="16" height="174" fill="url(#sheen)"/>
+      <ellipse cx="100" cy="221" rx="52" ry="6" fill="#000" opacity=".14"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="powerBar"></div>
+
+<header>
+  <div class="logo">RSW</div>
+  <div id="hudCenter"><b id="secNum">01</b> /07&nbsp;&nbsp;<span id="secName"><img src="goku.gif" alt="Power Up" style="width: 320px; height: auto; pointer-events: none;"></span></div>
+  <div class="hgroup">
+    <button class="iconbtn" id="soundBtn" title="Sound"><span></span><span></span><span></span><span></span></button>
+    <div class="modegroup">
+      <button id="modeClean" class="active">CLEAN</button>
+      <button id="modeManga">MANGA</button>
+    </div>
+    <button class="iconbtn" id="cartBtn" title="Cart">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1.5 13h-9L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<nav id="rail">
+  <button class="rail-btn active" data-sec="s1"><span>01</span><span class="ln"></span><span class="lb">POWER UP</span></button>
+  <button class="rail-btn" data-sec="s2"><span>02</span><span class="ln"></span><span class="lb">THE LAB</span></button>
+  <button class="rail-btn" data-sec="s3"><span>03</span><span class="ln"></span><span class="lb">HOW IT WORKS</span></button>
+  <button class="rail-btn" data-sec="s4"><span>04</span><span class="ln"></span><span class="lb">BATCH CHECK</span></button>
+  <button class="rail-btn" data-sec="s5"><span>05</span><span class="ln"></span><span class="lb">SENSEI</span></button>
+  <button class="rail-btn" data-sec="s6"><span>06</span><span class="ln"></span><span class="lb">WARRIORS</span></button>
+  <button class="rail-btn" data-sec="s7"><span>07</span><span class="ln"></span><span class="lb">FINAL FORM</span></button>
+</nav>
+
+<main>
+<!-- 01 POWER UP -->
+<section class="sec" id="s1">
+  <div>
+    <p class="eyebrow">GYM POWER</p>
+    <h1 class="display">TAP INTO<br><span class="l2">YOUR FINAL FORM.</span></h1>
+    <form id="nameForm">
+      <div class="namerow"><span id="nameLabel">YOUR NAME, WARRIOR</span><span>Stays on this device</span></div>
+      <div class="namefield">
+        <input id="warriorName" placeholder="TYPE IT" maxlength="18" autocomplete="off">
+        <button type="submit" title="Lock in">→</button>
+      </div>
+    </form>
+    <div id="scouterCard" class="scouter-card hidden" aria-live="polite">
+      <img src="vegetascouter.gif" alt="Scouter Scan" style="width: 100%; height: auto; max-height: 240px; object-fit: contain; background: #0c0c0c; border: 2px solid #0c0c0c; margin-bottom: 8px;">
+      <div class="scouter-head"><span id="scouterStatus">SCANNING POWER LEVEL</span><strong id="scouterLevel">0</strong></div>
+      <div class="scouter-meter" aria-hidden="true"><span id="scouterMeter"></span></div>
+      <p class="scouter-result" id="scouterResult"></p>
+    </div>
+    <p class="tagline">Lab-tested fuel for people who train like it's their arc.</p>
+    <div class="cta">
+      <button class="btn solid" onclick="go('s2')">ENTER THE LAB</button>
+      <button class="btn" onclick="go('s5')">FIND MY STACK</button>
+    </div>
+    <div class="thumbs">
+      <button class="thumb" onclick="go('s2')">
+        <!-- swap the <svg> below for <img src="whey.png" alt="Whey Protein"> anytime -->
+        <span class="pimg pimg-thumb"><svg viewBox="0 0 200 250" aria-hidden="true"><use href="#tub-whey"/></svg></span>
+        <div>WHEY</div>
+      </button>
+      <button class="thumb" onclick="go('s2')">
+        <span class="pimg pimg-thumb"><svg viewBox="0 0 200 250" aria-hidden="true"><use href="#tub-creatine"/></svg></span>
+        <div>CREATINE</div>
+      </button>
+      <button class="thumb" onclick="go('s2')">
+        <span class="pimg pimg-thumb"><svg viewBox="0 0 200 250" aria-hidden="true"><use href="#tub-pre"/></svg></span>
+        <div>PRE</div>
+      </button>
+      <button class="thumb" onclick="go('s2')">
+        <span class="pimg pimg-thumb"><svg viewBox="0 0 200 250" aria-hidden="true"><use href="#tub-hydrate"/></svg></span>
+        <div>HYDRATE</div>
+      </button>
+    </div>
+    <div class="hint">
+      <svg width="18" height="18"><circle id="hintCircle" cx="9" cy="9" r="7" fill="none" stroke="#e11d2e" stroke-width="2" stroke-dasharray="44" stroke-dashoffset="44"/></svg>
+      PRESS AND HOLD ANYWHERE TO POWER UP
+    </div>
+  </div>
+  <div id="canvasWrap"><canvas id="powCanvas"></canvas><div class="ki-aura" aria-hidden="true"><img src="lightning aura.gif" alt="Ki Aura" style="width: 90px; height: 52px; object-fit: cover; border: 2px solid #0c0c0c;"></div></div>
+  <div class="scrollhint">SCROLL TO POWER UP</div>
+</section>
+
+<!-- 02 THE LAB -->
+<section class="sec" id="s2">
+  <div class="labhead">
+    <div>
+      <p class="sectag">02 · THE LAB <span class="jp">ラボ</span></p>
+      <h2 class="display">THE LAB: <em>THE SHOP</em></h2>
+      <p class="sub" style="margin-bottom:0">Four formulas. No proprietary blends. Every batch lab-tested.</p>
+    </div>
+    <div class="labarrows">
+      <button id="labPrev" aria-label="Scroll products left">‹</button>
+      <button id="labNext" aria-label="Scroll products right">›</button>
+    </div>
+  </div>
+  <div class="gravity-module">
+    <p class="gravity-title">GRAVITY CHAMBER // SELECT TRAINING INTENSITY</p>
+    <div class="gravity-levels" role="group" aria-label="Gravity training intensity">
+      <button class="gravity-level" type="button" data-gravity="1" aria-pressed="false">1G EARTH</button>
+      <button class="gravity-level" type="button" data-gravity="10" aria-pressed="false">10G KING KAI</button>
+      <button class="gravity-level" type="button" data-gravity="100" aria-pressed="false">100G CAPSULE CORP</button>
+      <button class="gravity-level" type="button" data-gravity="300" aria-pressed="false">300G VEGETA</button>
+    </div>
+    <div id="gravityBanner" class="gravity-banner hidden" aria-live="polite">
+      <img src="Goku training 100x gravity.gif" alt="Gravity Training" style="width: 100%; height: auto; max-height: 240px; object-fit: contain; background: #0c0c0c; border: 2px solid #0c0c0c;">
+      <div><strong id="gravitySelected"></strong><p id="gravityGuidance"></p></div>
+    </div>
+  </div>
+  <div class="labrow">
+    <div class="pcard">
+      <div class="pimg"><!-- replace with <img src="whey.png" alt="Whey Protein"> when ready -->
+        <svg viewBox="0 0 200 250" aria-hidden="true"><use href="#tub-whey"/></svg>
+      </div>
+      <span class="cat">01 · PROTEIN</span><h3>Whey Protein</h3><span class="var">Double Chocolate · 1 kg</span>
+      <div class="specs"><div><small>PROTEIN</small><b>24g</b></div><div><small>BCAA</small><b>5.4g</b></div><div><small>SERVINGS</small><b>33</b></div></div>
+      <p class="desc">Helps your muscles repair and grow after training.</p>
+      <div class="prow"><span class="price">₹2,499<s>₹2,999</s></span><button class="add" data-id="whey" data-name="Whey Protein" data-price="2499">ADD TO CART</button></div>
+    </div>
+    <div class="pcard">
+      <div class="pimg"><!-- replace with <img src="creatine.png" alt="Creatine Monohydrate"> when ready -->
+        <svg viewBox="0 0 200 250" aria-hidden="true"><use href="#tub-creatine"/></svg>
+      </div>
+      <span class="cat">02 · CREATINE</span><h3>Creatine Monohydrate</h3><span class="var">Unflavoured · 250 g</span>
+      <div class="specs"><div><small>CREATINE</small><b>3g</b></div><div><small>INGREDIENTS</small><b>1</b></div><div><small>SERVINGS</small><b>83</b></div></div>
+      <p class="desc">Powers short, explosive efforts like heavy lifts and sprints.</p>
+      <div class="prow"><span class="price">₹999<s>₹1,199</s></span><button class="add" data-id="creatine" data-name="Creatine Monohydrate" data-price="999">ADD TO CART</button></div>
+    </div>
+    <div class="pcard">
+      <div class="pimg"><!-- replace with <img src="pre.png" alt="Pre-Workout"> when ready -->
+        <svg viewBox="0 0 200 250" aria-hidden="true"><use href="#tub-pre"/></svg>
+      </div>
+      <span class="cat">03 · PRE-WORKOUT</span><h3>Pre-Workout</h3><span class="var">Fruit Punch · 300 g</span>
+      <div class="specs"><div><small>CAFFEINE</small><b>200mg</b></div><div><small>CITRULLINE</small><b>6g</b></div><div><small>SERVINGS</small><b>30</b></div></div>
+      <p class="desc">Energy and focus before you step in.</p>
+      <div class="prow"><span class="price">₹1,499<s>₹1,799</s></span><button class="add" data-id="pre" data-name="Pre-Workout" data-price="1499">ADD TO CART</button></div>
+    </div>
+    <div class="pcard">
+      <div class="pimg"><!-- replace with <img src="hydrate.png" alt="Hydration Drink"> when ready -->
+        <svg viewBox="0 0 200 250" aria-hidden="true"><use href="#tub-hydrate"/></svg>
+      </div>
+      <span class="cat">04 · HYDRATION</span><h3>Hydration Drink</h3><span class="var">Lemon Lime · 30 servings</span>
+      <div class="specs"><div><small>ELECTROLYTES</small><b>5</b></div><div><small>ADDED SUGAR</small><b>0g</b></div><div><small>SERVINGS</small><b>30</b></div></div>
+      <p class="desc">Electrolytes to keep you sharp through long, sweaty sessions.</p>
+      <div class="prow"><span class="price">₹899<s>₹1,099</s></span><button class="add" data-id="hydrate" data-name="Hydration Drink" data-price="899">ADD TO CART</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 HOW IT WORKS -->
+<section class="sec" id="s3">
+  <div class="how-head">
+    <div><p class="sectag">03 · HOW IT WORKS <span class="jp">修行</span></p>
+      <h2 class="display">EVERY ARC <em>NEEDS FUEL.</em></h2></div>
+    <button id="senzuToggle" class="btn senzu-toggle" type="button" aria-expanded="false">SENZU MODE</button>
+  </div>
+  <div id="senzuCallout" class="senzu-callout hidden" aria-live="polite">
+    <img src="senzu bean.gif" alt="Senzu Recovery" style="width: 100%; height: auto; max-height: 240px; object-fit: contain; background: #0c0c0c; border: 2px solid #0c0c0c; margin-bottom: 8px;">
+    <p>SENZU PROTOCOL: RAPID ATP &amp; GLYCOGEN RESTORATION POST-TRAINING</p>
+  </div>
+  <div class="steps">
+    <div><div class="n">01</div><h3>Drain</h3><p>Hard sets burn through your muscles' quick energy, called ATP, in seconds.</p></div>
+    <div><div class="n">02</div><h3>Recharge</h3><p>3–5 g of creatine a day helps your muscles rebuild it, fast.</p></div>
+    <div><div class="n">03</div><h3>Full power</h3><p>More quick energy means one more rep. Then another.</p><br><button class="btn" onclick="go('s2')">SHOP CREATINE</button></div>
+  </div>
+</section>
+
+<!-- 04 BATCH CHECK -->
+<section class="sec" id="s4">
+  <div class="batchbox">
+    <p class="sectag">04 · BATCH CHECK <span class="jp">検査</span></p>
+    <h2 class="display">IS YOUR TUB <em>THE REAL DEAL?</em></h2>
+    <p class="sub" style="margin:0 auto 40px">Fake supplements are everywhere. Every RSW batch is lab-tested: enter the two codes on your tub to see its report.</p>
+    <div class="binputs">
+      <input id="batchCode" placeholder="BATCH CODE (SIDE)">
+      <input id="checkCode" placeholder="CHECK CODE (LID)">
+    </div>
+    <button class="btn solid" onclick="checkBatch()">CHECK</button>
+    <p class="bnote">SAMPLE REPORTS FOR NOW · TRY CR-2611-07 WITH 4F9K2A</p>
+  </div>
+</section>
+
+<!-- 05 SENSEI -->
+<section class="sec" id="s5">
+  <div class="sensei">
+    <div>
+      <p class="sectag">05 · SENSEI <span class="jp">先生</span></p>
+      <h2 class="display">YOUR PLAN IN <em>THREE TAPS.</em></h2>
+      <p class="sub">Goal. Food. Training. The Sensei reads the room and picks your stack.</p>
+    </div>
+    <div class="sbox">
+      <div id="step1"><p class="q">1 · WHAT'S YOUR GOAL?</p>
+        <button class="opt" onclick="senseiNext('Build muscle')">BUILD MUSCLE</button>
+        <button class="opt" onclick="senseiNext('Lose weight')">LOSE WEIGHT</button></div>
+      <div id="step2" class="hidden"><p class="q">2 · WHAT DO YOU EAT?</p>
+        <button class="opt" onclick="senseiNext('Non-veg')">NON-VEGETARIAN</button>
+        <button class="opt" onclick="senseiNext('Vegetarian')">VEGETARIAN</button></div>
+      <div id="step3" class="hidden"><p class="q">3 · WHERE DO YOU TRAIN?</p>
+        <button class="opt" onclick="senseiNext('Gym')">GYM</button>
+        <button class="opt" onclick="senseiNext('Home')">HOME</button></div>
+      <div id="step4" class="hidden"><img src="beerus.gif.gif" alt="Sensei Approved" style="width: 100%; height: auto; max-height: 240px; object-fit: contain; background: #0c0c0c; border: 2px solid #0c0c0c; margin-bottom: 12px;"><p class="q">SENSEI SAYS</p>
+        <p id="senseiResult" style="font-size:17px;line-height:1.5;margin-bottom:20px"></p>
+        <button class="btn solid" onclick="go('s2')">SHOP YOUR STACK</button>
+        <button class="btn" onclick="senseiReset()">START OVER</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 WARRIORS -->
+<section class="sec" id="s6">
+  <p class="sectag">06 · WARRIORS <span class="jp">戦士</span></p>
+  <h2 class="display">TOP 10 <em>WARRIORS.</em></h2>
+  <p class="sub">Not influencers. Real people from the RSW community, a new ten every week.</p>
+  <div class="wrow">
+    <div class="wcard"><span class="idx">01 / 05</span><div><h3>The pull</h3><small>WEEK 12</small></div></div>
+    <div class="wcard"><span class="idx">02 / 05</span><div><h3>The punch</h3><small>WEEK 8</small></div></div>
+    <div class="wcard"><span class="idx">03 / 05</span><div><h3>The get-up</h3><small>WEEK 20</small></div></div>
+    <div class="wcard"><span class="idx">04 / 05</span><div><h3>The row</h3><small>WEEK 5</small></div></div>
+    <div class="wcard"><span class="idx">05 / 05</span><div><h3>The reset</h3><small>WEEK 16</small></div></div>
+  </div>
+  <br><button class="btn" id="warriorCta" onclick="toast('SUBMIT YOUR SET — COMING SOON')">BECOME A WARRIOR</button>
+</section>
+
+<!-- 07 FINAL FORM -->
+<section class="sec" id="s7">
+  <p class="sectag">07 · FINAL FORM <span class="jp">最終形態</span></p>
+  <h2 class="display">TAP INTO<br><em style="color:var(--gray)">YOUR FINAL FORM.</em></h2>
+  <br><button class="btn solid" onclick="go('s2')">SHOP THE LAB</button>
+</section>
+
+<footer><span>GYM POWER</span><span>DRAGON BALL GYM © 2026</span><span>CONTACT · PRIVACY · TERMS</span></footer>
+</main>
+
+<!-- cart drawer -->
+<div id="overlay" onclick="closeAll()"></div>
+<aside id="drawer">
+  <header><span class="mono" style="font-weight:700;letter-spacing:.2em">YOUR CART</span><button onclick="closeAll()" style="font-size:22px;font-weight:700">×</button></header>
+  <div id="cartBanner" class="hidden"><img src="gokueating.gif.gif" alt="Fuel Loaded" style="width: 100%; height: auto; max-height: 140px; object-fit: contain; background: #0c0c0c; border-bottom: 2px solid #0c0c0c;"><span class="mono">FUEL LOADED // READY FOR TRAINING</span></div>
+  <div id="cartItems"></div>
+  <div class="foot">
+    <div class="mono" style="display:flex;justify-content:space-between;margin-bottom:16px"><span>TOTAL</span><b id="cartTotal">₹0</b></div>
+    <button id="checkoutBtn" class="btn solid" style="width:100%" type="button" onclick="openCheckout()" disabled>PROCEED TO CHECKOUT</button>
+  </div>
+</aside>
+
+<!-- batch modal -->
+<div class="modal" id="reportModal">
+  <div class="mbox report-box">
+    <div class="report-modal-head"><button class="x" type="button" onclick="closeAll()" aria-label="Close report">×</button></div>
+    <img src="vegeta.gif.gif" alt="Verified Power Level" style="width: 100%; height: auto; max-height: 240px; object-fit: contain; background: #0c0c0c; border: 2px solid #0c0c0c; margin-bottom: 12px;">
+    <p class="mono" style="font-size:10px;letter-spacing:.2em;color:var(--mut);margin-bottom:10px">POWER LEVEL VERIFIED // 100% PURE</p>
+    <p class="mono" style="font-size:10px;letter-spacing:.2em;color:var(--mut);margin-bottom:10px">SAMPLE REPORT · NOT A REAL BATCH</p>
+    <h3>GENUINE RSW</h3>
+    <div style="margin:14px 0"><div class="mrow"><span>Batch</span><b>CR-2611-07</b></div><div class="mrow"><span>Tested by</span><b>NABL-accredited lab</b></div><div class="mrow"><span>Status</span><b style="color:#1a9e3f">PASSED ✓</b></div></div>
+    <div class="mrow"><span>Heavy metals below limits</span><b>✓</b></div>
+    <div class="mrow"><span>No banned substances found</span><b>✓</b></div>
+    <div class="mrow"><span>Microbes within limits</span><b>✓</b></div>
+    <p class="mono" style="font-size:10px;color:var(--mut);margin-top:18px">THE FULL LAB REPORT (PDF) OPENS HERE ONCE REAL BATCHES SHIP.</p>
+    <button class="btn solid" type="button" style="width:100%;margin-top:12px" onclick="closeAll()">CLOSE REPORT</button>
+  </div>
+</div>
+
+<div class="modal" id="checkoutModal">
+  <div class="mbox checkout-box">
+    <button class="x" type="button" onclick="closeAll()" aria-label="Close checkout">×</button>
+    <div id="checkoutFormPanel">
+      <p class="sectag">RSW · CHECKOUT</p>
+      <h3>YOUR ORDER</h3>
+      <form id="checkoutForm" class="checkout-form">
+        <label for="checkoutName">NAME</label>
+        <input id="checkoutName" name="name" autocomplete="name" required>
+        <label for="checkoutAddress">DELIVERY ADDRESS</label>
+        <textarea id="checkoutAddress" name="address" autocomplete="street-address" required></textarea>
+        <label for="paymentMethod">PAYMENT METHOD</label>
+        <select id="paymentMethod" name="payment" required>
+          <option value="UPI">UPI</option>
+          <option value="Cash on Delivery">Cash on Delivery</option>
+        </select>
+        <button class="btn solid" type="submit">PLACE ORDER</button>
+      </form>
+    </div>
+    <div id="orderConfirmation" class="order-confirmation hidden" aria-live="polite">
+      <img src="Shenon summoning.gif" alt="Order Confirmed" style="width: 100%; height: auto; max-height: 240px; object-fit: contain; background: #0c0c0c; border: 2px solid #0c0c0c; margin-bottom: 10px;">
+      <p>ETERNAL DRAGON SUMMONED // ORDER #RSW-9001 DISPATCHED</p>
+      <button class="btn solid" type="button" onclick="closeAll()">CONTINUE SHOPPING</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="flash"><img src="goku.gif" onerror="this.onerror=null;this.src='goku.gif.gif';" alt="Power Up" style="width: 100vw; height: 100vh; object-fit: cover; object-position: center 15%; border: none; box-shadow: none; transform: none; pointer-events: none;"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+function closeAll(){$('#drawer').classList.remove('on');$('#reportModal').classList.remove('on');$('#checkoutModal').classList.remove('on');$('#overlay').classList.remove('on')}
+['reportModal','checkoutModal'].forEach(id=>{
+  const modal=$('#'+id);
+  modal.addEventListener('click',e=>{if(e.target===modal)closeAll()});
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&($('#reportModal').classList.contains('on')||$('#checkoutModal').classList.contains('on')))closeAll();
+});
+
+/* ---------- mode toggle ---------- */
+function setMode(m,withSound=false){const changed=document.body.classList.contains('manga')!==(m==='manga');document.body.classList.toggle('manga',m==='manga');$('#modeClean').classList.toggle('active',m==='clean');$('#modeManga').classList.toggle('active',m==='manga');ls.set('rsw-mode',m);if(withSound&&changed)playSfx('whoosh')}
+$('#modeClean').onclick=()=>setMode('clean',true);$('#modeManga').onclick=()=>setMode('manga',true);
+setMode(ls.get('rsw-mode')||'clean');
+
+/* ---------- sound ---------- */
+let soundOn=false,actx=null,holdOsc=null,holdGain=null;
+function getAudioContext(){actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function playSfx(kind){
+  if(!soundOn)return;
+  const ctx=getAudioContext(),now=ctx.currentTime;
+  if(kind==='whoosh'){
+    const length=Math.floor(ctx.sampleRate*.3),buffer=ctx.createBuffer(1,length,ctx.sampleRate),samples=buffer.getChannelData(0);
+    for(let i=0;i<length;i++)samples[i]=(Math.random()*2-1)*(1-i/length);
+    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    source.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(500,now);filter.frequency.exponentialRampToValueAtTime(4200,now+.22);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.08,now+.04);gain.gain.exponentialRampToValueAtTime(.0001,now+.3);
+    source.connect(filter).connect(gain).connect(ctx.destination);source.start(now);source.stop(now+.31);return;
+  }
+  if(kind==='chime'){
+    [[660,0],[990,.09]].forEach(([frequency,delay])=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+delay;
+      osc.type='square';osc.frequency.setValueAtTime(frequency,start);
+      gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.01);gain.gain.exponentialRampToValueAtTime(.0001,start+.14);
+      osc.connect(gain).connect(ctx.destination);osc.start(start);osc.stop(start+.15);
+    });return;
+  }
+  const osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  osc.type='sawtooth';osc.frequency.setValueAtTime(90,now);osc.frequency.exponentialRampToValueAtTime(880,now+.55);osc.frequency.exponentialRampToValueAtTime(1320,now+.72);
+  filter.type='lowpass';filter.frequency.setValueAtTime(700,now);filter.frequency.exponentialRampToValueAtTime(5000,now+.65);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.06);gain.gain.exponentialRampToValueAtTime(.0001,now+.75);
+  osc.connect(filter).connect(gain).connect(ctx.destination);osc.start(now);osc.stop(now+.76);
+}
+$('#soundBtn').onclick=()=>{soundOn=!soundOn;$('#soundBtn').classList.toggle('on',soundOn);if(soundOn)getAudioContext();else stopHoldSound()};
+function startHoldSound(){if(!soundOn)return;const ctx=getAudioContext();holdOsc=ctx.createOscillator();holdGain=ctx.createGain();holdOsc.type='sawtooth';holdOsc.frequency.value=70;holdGain.gain.value=.04;holdOsc.connect(holdGain).connect(ctx.destination);holdOsc.start()}
+function stopHoldSound(){if(holdOsc){try{holdOsc.stop()}catch(e){}holdOsc=null;holdGain=null}}
+
+/* ---------- warrior name ---------- */
+const saved=ls.get('rsw-warrior');
+if(saved){$('#warriorName').value=saved;$('#nameLabel').textContent='WARRIOR: '+saved.toUpperCase()}
+let scouterFrame=0;
+function scanScouter(name){
+  const target=Math.floor(9001+Math.random()*90000),card=$('#scouterCard'),status=$('#scouterStatus'),level=$('#scouterLevel'),meter=$('#scouterMeter'),result=$('#scouterResult');
+  cancelAnimationFrame(scouterFrame);card.classList.remove('hidden');status.textContent='SCANNING POWER LEVEL';level.textContent='0';meter.style.width='0%';result.textContent='';playSfx('chime');
+  let startedAt;
+  function update(now){
+    if(startedAt===undefined)startedAt=now;
+    const progress=Math.min((now-startedAt)/1100,1),eased=1-Math.pow(1-progress,3),reading=Math.floor(target*eased);
+    level.textContent=reading.toLocaleString('en-IN');meter.style.width=(progress*100)+'%';
+    if(progress<1)scouterFrame=requestAnimationFrame(update);
+    else{status.textContent='LOCKED // OVER 9000';result.textContent='WARRIOR '+name.toUpperCase()+' // POWER LEVEL: '+target.toLocaleString('en-IN')+' — OVER 9000!'}
+  }
+  scouterFrame=requestAnimationFrame(update);
+}
+$('#nameForm').onsubmit=e=>{e.preventDefault();const v=$('#warriorName').value.trim();if(!v)return toast('TYPE YOUR NAME, WARRIOR');ls.set('rsw-warrior',v);$('#nameLabel').textContent='WARRIOR: '+v.toUpperCase();$('#warriorCta').textContent='BECOME A WARRIOR, '+v.toUpperCase();scanScouter(v);toast('LOCKED IN, '+v.toUpperCase()+'. STAYS ON THIS DEVICE.')}
+
+/* ---------- power system ---------- */
+let power=0,holding=false,explode=0;
+const bar=$('#powerBar'),hc=$('#hintCircle');
+function addPower(d){power=Math.max(0,Math.min(100,power+d));if(holdOsc)holdOsc.frequency.value=70+power*4;if(power>=100)triggerPower()}
+function renderPower(){bar.style.width=power+'%';hc.style.strokeDashoffset=44*(1-power/100)}
+function triggerPower(){holding=false;stopHoldSound();explode=1;$('#flash').classList.add('on');playSfx('power');setTimeout(()=>{$('#flash').classList.remove('on')},3500);power=0}
+window.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,input,textarea,select,#drawer,.modal,#rail'))return;holding=true;startHoldSound()});
+['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>{holding=false;stopHoldSound()}));
+window.addEventListener('wheel',e=>addPower(Math.min(1,Math.abs(e.deltaY)*.005)),{passive:true});
+window.addEventListener('scroll',()=>addPower(.025),{passive:true});
+(function loop(){if(holding)addPower(.3);renderPower();requestAnimationFrame(loop)})();
+
+/* ---------- FIX 2: rotating particle ORB (perfect circle, mouse repel + spring back) ---------- */
+const cv=$('#powCanvas'),ctx=cv.getContext('2d');
+let pts=[],orbR=0,orbW=0,orbH=0,rot=0,mouse={x:-9e3,y:-9e3};
+function buildOrb(){
+  orbW=cv.width=cv.offsetWidth;orbH=cv.height=cv.offsetHeight;
+  pts=[];
+  const N=1500;
+  orbR=Math.min(orbW,orbH)*0.36;
+  const golden=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<N;i++){
+    const y=1-(i/(N-1))*2;
+    const r=Math.sqrt(Math.max(0,1-y*y));
+    const th=golden*i;
+    const shell=(i%5===0)?0.72:1;           /* inner shell adds sphere density */
+    pts.push({x:Math.cos(th)*r*shell,y:y*shell,z:Math.sin(th)*r*shell,
+      ox:0,oy:0,
+      c:Math.random()<0.18?'#e11d2e':'#0c0c0c'});
+  }
+}
+const wrap=$('#canvasWrap');
+wrap.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+wrap.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9e3});
+function drawOrb(t){
+  const w=orbW,h=orbH;
+  if(w>0&&h>0){
+    ctx.clearRect(0,0,w,h);
+    rot+=0.0038+power*0.00012;                       /* smooth constant rotation, faster while charging */
+    const tilt=0.42+Math.sin(t*0.00035)*0.06;
+    const cosY=Math.cos(rot),sinY=Math.sin(rot),cosX=Math.cos(tilt),sinX=Math.sin(tilt);
+    const cx=w/2,cy=h/2,R=orbR*(1+power*0.0012);     /* subtle charge pulse, circle stays round */
+    const repRad=110;
+    for(const p of pts){
+      const x1=p.x*cosY-p.z*sinY, z1=p.x*sinY+p.z*cosY;
+      const y2=p.y*cosX-z1*sinX,  z2=p.y*sinX+z1*cosX;
+      const depth=(z2+1)/2;
+      const sx=cx+x1*R, sy=cy+y2*R;
+      /* mouse repel with clean spring-back */
+      const dx=sx+p.ox-mouse.x, dy=sy+p.oy-mouse.y, d2=dx*dx+dy*dy;
+      if(d2<repRad*repRad){const d=Math.sqrt(d2)||1;const f=(1-d/repRad)*6;p.ox+=dx/d*f;p.oy+=dy/d*f;}
+      p.ox*=0.88;p.oy*=0.88;
+      let ex=0,ey=0;
+      if(explode>0){const vx=sx-cx,vy=sy-cy,L=Math.hypot(vx,vy)||1;ex=vx/L*explode*180;ey=vy/L*explode*180;}
+      const s=1.1+1.9*depth;
+      ctx.globalAlpha=0.28+0.72*depth;
+      ctx.fillStyle=p.c;
+      ctx.fillRect(sx+p.ox+ex,sy+p.oy+ey,s,s);
+    }
+    ctx.globalAlpha=1;
+  }
+  if(explode>0)explode=Math.max(0,explode-0.02);
+  requestAnimationFrame(drawOrb);
+}
+buildOrb();
+window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(buildOrb,200)});
+requestAnimationFrame(drawOrb);
+
+/* ---------- section tracking ---------- */
+const secs=[...document.querySelectorAll('.sec')],rails=[...document.querySelectorAll('.rail-btn')];
+const names=['POWER UP','THE LAB','HOW IT WORKS','BATCH CHECK','SENSEI','WARRIORS','FINAL FORM'];
+function setActive(i){rails.forEach((r,idx)=>r.classList.toggle('active',idx===i));$('#secNum').textContent=String(i+1).padStart(2,'0');$('#secName').textContent=names[i]}
+function onScroll(){const y=scrollY+innerHeight*.38;let i=0;secs.forEach((s,idx)=>{if(s.offsetTop<=y)i=idx});setActive(i)}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+rails.forEach(b=>b.onclick=()=>go(b.dataset.sec));
+
+/* ---------- FIX 4: lab arrows ---------- */
+const labRow=document.querySelector('.labrow');
+function labStep(){const c=labRow.querySelector('.pcard');return c.offsetWidth+22}
+$('#labPrev').onclick=()=>labRow.scrollBy({left:-labStep(),behavior:'smooth'});
+$('#labNext').onclick=()=>labRow.scrollBy({left:labStep(),behavior:'smooth'});
+function labState(){const max=labRow.scrollWidth-labRow.clientWidth-2;$('#labPrev').disabled=labRow.scrollLeft<=2;$('#labNext').disabled=labRow.scrollLeft>=max;}
+labRow.addEventListener('scroll',labState,{passive:true});
+window.addEventListener('resize',labState);
+labState();
+
+/* ---------- gravity chamber + senzu mode ---------- */
+const gravityGuidance={
+  1:{label:'1G EARTH',text:'RECOMMENDED: 1 SCOOP CREATINE + 2L HYDRATION DAILY'},
+  10:{label:'10G KING KAI',text:'RECOMMENDED: 1 SCOOP CREATINE + 3L HYDRATION DAILY'},
+  100:{label:'100G CAPSULE CORP',text:'RECOMMENDED: 2 SCOOPS CREATINE + 4L HYDRATION DAILY'},
+  300:{label:'300G VEGETA',text:'RECOMMENDED: 2 SCOOPS CREATINE + 4L HYDRATION DAILY'}
+};
+document.querySelectorAll('.gravity-level').forEach(button=>button.addEventListener('click',()=>{
+  const choice=gravityGuidance[button.dataset.gravity];
+  document.querySelectorAll('.gravity-level').forEach(level=>{const selected=level===button;level.classList.toggle('active',selected);level.setAttribute('aria-pressed',String(selected))});
+  $('#gravitySelected').textContent=choice.label;$('#gravityGuidance').textContent=choice.text;$('#gravityBanner').classList.remove('hidden');
+}));
+$('#senzuToggle').onclick=()=>{
+  const open=$('#senzuCallout').classList.toggle('hidden')===false;
+  $('#senzuToggle').setAttribute('aria-expanded',String(open));
+};
+
+/* ---------- cart ---------- */
+let cart=[];
+document.querySelectorAll('.add').forEach(b=>b.onclick=()=>{
+  const it=cart.find(i=>i.id===b.dataset.id);
+  it?it.qty++:cart.push({id:b.dataset.id,name:b.dataset.name,price:+b.dataset.price,qty:1});
+  renderCart();playSfx('chime');toast(b.dataset.name.toUpperCase()+' ADDED');
+});
+function renderCart(){
+  const box=$('#cartItems');box.innerHTML='';
+  const n=cart.reduce((a,i)=>a+i.qty,0);
+  $('#cartBanner').classList.toggle('hidden',n===0);
+  $('#checkoutBtn').disabled=n===0;
+  const cc=$('#cartCount');cc.style.display=n?'grid':'none';cc.textContent=n;
+  if(!cart.length){box.innerHTML='<p class="mono" style="color:var(--mut);font-size:11px;letter-spacing:.15em;padding:20px 0">YOUR CART IS EMPTY. ENTER THE LAB.</p>'}
+  cart.forEach((i,idx)=>{
+    const row=document.createElement('div');row.className='citem';
+    row.innerHTML='<div><b>'+i.name+'</b><div class="mono" style="color:var(--mut)">₹'+i.price.toLocaleString('en-IN')+'</div></div>'+
+      '<div class="qty"><button data-a="-" data-i="'+idx+'">−</button><span>'+i.qty+'</span><button data-a="+" data-i="'+idx+'">+</button></div>';
+    box.appendChild(row);
+  });
+  $('#cartTotal').textContent='₹'+cart.reduce((a,i)=>a+i.price*i.qty,0).toLocaleString('en-IN');
+}
+$('#cartItems').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i;b.dataset.a==='+'?cart[i].qty++:(cart[i].qty-->1||cart.splice(i,1));
+  renderCart();
+});
+$('#cartBtn').onclick=()=>{$('#drawer').classList.add('on');$('#overlay').classList.add('on')};
+function openCheckout(){
+  if(!cart.length)return toast('YOUR CART IS EMPTY');
+  $('#drawer').classList.remove('on');$('#checkoutFormPanel').classList.remove('hidden');$('#orderConfirmation').classList.add('hidden');
+  $('#checkoutModal').classList.add('on');$('#overlay').classList.add('on');
+}
+$('#checkoutForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!cart.length)return toast('YOUR CART IS EMPTY');
+  cart=[];renderCart();$('#checkoutFormPanel').classList.add('hidden');$('#orderConfirmation').classList.remove('hidden');
+});
+renderCart();
+
+/* ---------- batch check ---------- */
+function checkBatch(){
+  const a=$('#batchCode').value.trim().toUpperCase(),b=$('#checkCode').value.trim().toUpperCase();
+  if(a==='CR-2611-07'&&b==='4F9K2A'){$('#reportModal').classList.add('on');$('#overlay').classList.add('on')}
+  else toast('INVALID CODES · TRY CR-2611-07 + 4F9K2A');
+}
+
+/* ---------- sensei ---------- */
+let sStep=1,choices=[];
+function senseiNext(c){choices.push(c);$('#step'+sStep).classList.add('hidden');sStep++;
+  if(sStep===4){const name=ls.get('rsw-warrior');const goal=choices[0];
+    $('#senseiResult').innerHTML=(name?'<b>'+name.toUpperCase()+'</b>, t':'T')+
+      'he Sensei prescribes: <b>'+(goal==='Build muscle'?'Whey Protein + Creatine Monohydrate':'Whey Protein + Hydration Drink')+'</b>'+
+      (choices[1]==='Vegetarian'?' (veg-friendly sources) ':'')+
+      (choices[2]==='Home'?' — a home-friendly stack.':' — built for gym grind.');
+  }
+  $('#step'+Math.min(sStep,4)).classList.remove('hidden');
+}
+function senseiReset(){sStep=1;choices=[];for(let i=1;i<=4;i++)$('#step'+i).classList.add('hidden');$('#step1').classList.remove('hidden')}
+</script>
+</body>
+</html>
